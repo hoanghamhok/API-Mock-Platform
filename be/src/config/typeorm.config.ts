@@ -6,6 +6,7 @@ import { ApiSpec } from '../database/entities/api-spec.entity';
 import { BreakingChangeReport } from '../database/entities/breaking-change-report.entity';
 import { MockRequestLog } from '../database/entities/mock-request-log.entity';
 import { MockRoute } from '../database/entities/mock-route.entity';
+import { MockScenario } from '../database/entities/mock-scenario.entity';
 import { Project } from '../database/entities/project.entity';
 import { RefreshToken } from '../database/entities/refresh-token.entity';
 import { User } from '../database/entities/user.entity';
@@ -29,6 +30,7 @@ export const createTypeOrmOptions = (config: ConfigService): TypeOrmModuleOption
     Project,
     ApiSpec,
     MockRoute,
+    MockScenario,
     MockRequestLog,
     AiTestCase,
     BreakingChangeReport,

@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 import { ApiSpec } from './api-spec.entity';
 import { MockRequestLog } from './mock-request-log.entity';
+import { MockScenario } from './mock-scenario.entity';
 import { Project } from './project.entity';
 
 export enum HttpMethod {
@@ -52,6 +53,9 @@ export class MockRoute {
   @Column({ type: 'varchar', length: 600 })
   path: string;
 
+  @Column({ type: 'jsonb', nullable: true })
+  requestSchema: Record<string, unknown> | null;
+
   @Column({ type: 'integer', default: 200 })
   statusCode: number;
 
@@ -69,6 +73,9 @@ export class MockRoute {
 
   @OneToMany(() => MockRequestLog, (log) => log.route)
   requestLogs: MockRequestLog[];
+
+  @OneToMany(() => MockScenario, (scenario) => scenario.route)
+  scenarios: MockScenario[];
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

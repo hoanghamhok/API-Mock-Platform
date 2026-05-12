@@ -15,6 +15,7 @@ import { AnalyticsEvent } from './analytics-event.entity';
 import { ApiSpec } from './api-spec.entity';
 import { MockRequestLog } from './mock-request-log.entity';
 import { MockRoute } from './mock-route.entity';
+import { MockScenario } from './mock-scenario.entity';
 import { Workspace } from './workspace.entity';
 
 @Entity('projects')
@@ -48,6 +49,9 @@ export class Project {
 
   @OneToMany(() => MockRoute, (route) => route.project)
   mockRoutes: MockRoute[];
+
+  @OneToMany(() => MockScenario, (scenario) => scenario.project)
+  mockScenarios: MockScenario[];
 
   @OneToMany(() => MockRequestLog, (log) => log.project)
   requestLogs: MockRequestLog[];
