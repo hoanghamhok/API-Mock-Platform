@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { HttpMethod, MockRoute } from '../../database/entities/mock-route.entity';
+import { HttpMethod } from '../../database/entities/http-method.enum';
+import { MockRoute } from '../../database/entities/mock-route.entity';
 import { RequestLogPayload, RequestLogService } from './request-log.service';
 import { ScenarioService } from './scenario.service';
 import { ValidatorService } from './validator.service';

@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -17,6 +18,7 @@ export enum BreakingChangeSeverity {
 }
 
 @Entity('breaking_change_reports')
+@Index(['baseSpecId', 'candidateSpecId'])
 export class BreakingChangeReport {
   @PrimaryGeneratedColumn('uuid')
   id: string;

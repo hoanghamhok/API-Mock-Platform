@@ -20,6 +20,8 @@ export enum ApiSpecFormat {
 }
 
 @Entity('api_specs')
+@Index(['projectId', 'isActive'])
+@Index(['projectId', 'createdAt'])
 export class ApiSpec {
   @PrimaryGeneratedColumn('uuid')
   id: string;

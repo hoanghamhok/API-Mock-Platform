@@ -1,13 +1,17 @@
-import { All, Controller, Param, Req, Res } from '@nestjs/common';
+import { All, Controller, Param, Req, Res, UseGuards } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
-import { HttpMethod } from '../../database/entities/mock-route.entity';
+import { MockRateLimitGuard } from '../../common/guards/mock-rate-limit.guard';
+import { HttpMethod } from '../../database/entities/http-method.enum';
 import { MockEngineService } from './mock-engine.service';
 
 @Controller()
+@SkipThrottle()
 export class MockEngineController {
   constructor(private readonly mockEngineService: MockEngineService) {}
 
   @All('/mock/:projectId/*')
+  @UseGuards(MockRateLimitGuard)
   async handleMockRequest(
     @Param('projectId') projectId: string,
     @Req() request: Request,

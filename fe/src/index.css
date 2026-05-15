@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 20% 98%;
+  --foreground: 222 30% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 30% 12%;
+  --primary: 198 84% 33%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 180 22% 92%;
+  --secondary-foreground: 198 84% 20%;
+  --muted: 210 18% 94%;
+  --muted-foreground: 215 15% 42%;
+  --accent: 42 88% 88%;
+  --accent-foreground: 36 75% 22%;
+  --destructive: 0 72% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 22% 86%;
+  --input: 214 22% 86%;
+  --ring: 198 84% 33%;
+}
+
+.dark {
+  --background: 220 18% 10%;
+  --foreground: 210 20% 96%;
+  --card: 220 16% 13%;
+  --card-foreground: 210 20% 96%;
+  --primary: 190 85% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 215 20% 20%;
+  --secondary-foreground: 210 20% 96%;
+  --muted: 215 20% 18%;
+  --muted-foreground: 215 14% 68%;
+  --accent: 42 80% 24%;
+  --accent-foreground: 42 95% 92%;
+  --destructive: 0 72% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 215 18% 24%;
+  --input: 215 18% 24%;
+  --ring: 190 85% 42%;
+}
+
+* {
+  @apply border-border;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  letter-spacing: 0;
+}
+
+.method-get {
+  @apply border-emerald-200 bg-emerald-50 text-emerald-700;
+}
+
+.method-post {
+  @apply border-sky-200 bg-sky-50 text-sky-700;
+}
+
+.method-put,
+.method-patch {
+  @apply border-amber-200 bg-amber-50 text-amber-700;
+}
+
+.method-delete {
+  @apply border-rose-200 bg-rose-50 text-rose-700;
+}

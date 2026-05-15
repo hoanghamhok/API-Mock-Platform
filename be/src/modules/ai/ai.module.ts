@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AiJobsProcessor } from '../../jobs/processors/ai-jobs.processor';
+import { AiRateLimitGuard } from '../../common/guards/ai-rate-limit.guard';
 import { AiTestCase } from '../../database/entities/ai-test-case.entity';
 import { ApiSpec } from '../../database/entities/api-spec.entity';
 import { BreakingChangeReport } from '../../database/entities/breaking-change-report.entity';
@@ -30,6 +31,7 @@ import { TestGeneratorService } from './test-generator.service';
     MockDataGeneratorService,
     AiGateway,
     AiJobsProcessor,
+    AiRateLimitGuard,
   ],
   exports: [
     OpenAIService,

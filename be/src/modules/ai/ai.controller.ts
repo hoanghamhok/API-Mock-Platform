@@ -7,11 +7,13 @@ import {
   NotFoundException,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Queue } from 'bull';
 import { Repository } from 'typeorm';
+import { AiRateLimitGuard } from '../../common/guards/ai-rate-limit.guard';
 import { ApiSpec } from '../../database/entities/api-spec.entity';
 import { ChangeDetectorService } from './change-detector.service';
 import { DetectChangesDto } from './dto/detect-changes.dto';
@@ -20,6 +22,7 @@ import { MockDataGeneratorService } from './mock-data-generator.service';
 
 @ApiTags('ai')
 @Controller('ai')
+@UseGuards(AiRateLimitGuard)
 export class AiController {
   constructor(
     @InjectQueue('ai')

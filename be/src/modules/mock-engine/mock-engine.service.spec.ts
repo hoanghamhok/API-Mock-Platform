@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NotFoundException } from '@nestjs/common';
-import { HttpMethod, MockRoute } from '../../database/entities/mock-route.entity';
+import { HttpMethod } from '../../database/entities/http-method.enum';
+import { MockRoute } from '../../database/entities/mock-route.entity';
 import { MockEngineService } from './mock-engine.service';
 
 const createService = (routes: Partial<MockRoute>[]) =>

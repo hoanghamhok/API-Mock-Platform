@@ -18,6 +18,7 @@ export enum TestCaseStatus {
 }
 
 @Entity('ai_test_cases')
+@Index(['specId', 'createdAt'])
 export class AiTestCase {
   @PrimaryGeneratedColumn('uuid')
   id: string;

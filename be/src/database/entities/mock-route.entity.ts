@@ -11,22 +11,15 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { ApiSpec } from './api-spec.entity';
+import { HttpMethod } from './http-method.enum';
 import { MockRequestLog } from './mock-request-log.entity';
 import { MockScenario } from './mock-scenario.entity';
 import { Project } from './project.entity';
 
-export enum HttpMethod {
-  GET = 'GET',
-  POST = 'POST',
-  PUT = 'PUT',
-  PATCH = 'PATCH',
-  DELETE = 'DELETE',
-  HEAD = 'HEAD',
-  OPTIONS = 'OPTIONS',
-}
-
 @Entity('mock_routes')
 @Unique(['projectId', 'method', 'path'])
+@Index(['projectId', 'enabled'])
+@Index(['projectId', 'method'])
 export class MockRoute {
   @PrimaryGeneratedColumn('uuid')
   id: string;

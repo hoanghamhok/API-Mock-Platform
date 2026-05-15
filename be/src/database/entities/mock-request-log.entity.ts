@@ -7,10 +7,14 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { HttpMethod, MockRoute } from './mock-route.entity';
+import { HttpMethod } from './http-method.enum';
+import { MockRoute } from './mock-route.entity';
 import { Project } from './project.entity';
 
 @Entity('mock_request_logs')
+@Index(['projectId', 'createdAt'])
+@Index(['projectId', 'responseStatusCode'])
+@Index(['projectId', 'method', 'path'])
 export class MockRequestLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;

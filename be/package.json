@@ -11,7 +11,10 @@
     "test": "node --test -r ts-node/register \"src/**/*.spec.ts\"",
     "lint": "eslint \"src/**/*.ts\"",
     "format": "prettier --write \"src/**/*.ts\"",
-    "typeorm": "typeorm-ts-node-commonjs"
+    "typeorm": "typeorm-ts-node-commonjs -d src/database/data-source.ts",
+    "migration:run": "npm run typeorm -- migration:run",
+    "migration:revert": "npm run typeorm -- migration:revert",
+    "seed:demo": "ts-node -r tsconfig-paths/register src/database/seeds/demo.seed.ts"
   },
   "dependencies": {
     "@nestjs/bull": "^10.2.3",
@@ -23,6 +26,7 @@
     "@nestjs/platform-express": "^10.4.15",
     "@nestjs/platform-socket.io": "^10.4.15",
     "@nestjs/swagger": "^8.1.0",
+    "@nestjs/throttler": "^6.5.0",
     "@nestjs/typeorm": "^10.0.2",
     "@nestjs/websockets": "^10.4.15",
     "bcryptjs": "^2.4.3",
@@ -30,7 +34,10 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "cookie-parser": "^1.4.7",
+    "helmet": "^8.1.0",
     "ioredis": "^5.4.2",
+    "joi": "^18.2.1",
+    "nest-winston": "^1.10.2",
     "openai": "^4.77.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
@@ -41,6 +48,7 @@
     "socket.io": "^4.8.1",
     "typeorm": "^0.3.20",
     "uuid": "^11.0.3",
+    "winston": "^3.19.0",
     "yaml": "^2.6.1"
   },
   "devDependencies": {

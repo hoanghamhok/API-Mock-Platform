@@ -1,0 +1,38 @@
+import Joi from 'joi';
+
+export const envValidationSchema = Joi.object({
+  NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
+  PORT: Joi.number().port().default(3000),
+  FRONTEND_URL: Joi.string().uri().default('http://localhost:5173'),
+  CORS_ORIGINS: Joi.string().allow('').optional(),
+  DATABASE_HOST: Joi.string().default('localhost'),
+  DATABASE_PORT: Joi.number().port().default(5432),
+  DATABASE_USER: Joi.string().default('postgres'),
+  DATABASE_PASSWORD: Joi.string().default('postgres'),
+  DATABASE_NAME: Joi.string().default('api_mock_platform'),
+  DATABASE_SYNC: Joi.boolean().truthy('true').falsy('false').default(false),
+  REDIS_HOST: Joi.string().default('localhost'),
+  REDIS_PORT: Joi.number().port().default(6379),
+  JWT_ACCESS_SECRET: Joi.when('NODE_ENV', {
+    is: 'production',
+    then: Joi.string().min(32).required(),
+    otherwise: Joi.string().min(32).default('development-access-secret-change-before-production'),
+  }),
+  JWT_REFRESH_SECRET: Joi.when('NODE_ENV', {
+    is: 'production',
+    then: Joi.string().min(32).required(),
+    otherwise: Joi.string().min(32).default('development-refresh-secret-change-before-production'),
+  }),
+  JWT_ACCESS_TTL: Joi.string().default('15m'),
+  JWT_REFRESH_TTL: Joi.string().default('7d'),
+  GOOGLE_CLIENT_ID: Joi.string().allow('').optional(),
+  GOOGLE_CLIENT_SECRET: Joi.string().allow('').optional(),
+  GOOGLE_CALLBACK_URL: Joi.string().uri().optional(),
+  OPENAI_API_KEY: Joi.string().allow('').optional(),
+  OPENAI_MODEL: Joi.string().default('gpt-4o-mini'),
+  RATE_LIMIT_GLOBAL_TTL_MS: Joi.number().default(60000),
+  RATE_LIMIT_GLOBAL_LIMIT: Joi.number().default(100),
+  RATE_LIMIT_MOCK_LIMIT: Joi.number().default(1000),
+  RATE_LIMIT_AI_LIMIT: Joi.number().default(10),
+  SLOW_QUERY_THRESHOLD_MS: Joi.number().default(500),
+});

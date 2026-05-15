@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { MockRequestLog } from '../../database/entities/mock-request-log.entity';
 import { MockRoute } from '../../database/entities/mock-route.entity';
 import { MockScenario } from '../../database/entities/mock-scenario.entity';
+import { MockRateLimitGuard } from '../../common/guards/mock-rate-limit.guard';
 import { EventsGateway } from './events.gateway';
 import { MockEngineController } from './mock-engine.controller';
 import { MockEngineService } from './mock-engine.service';
@@ -20,6 +21,7 @@ import { ValidatorService } from './validator.service';
     ValidatorService,
     RequestLogService,
     EventsGateway,
+    MockRateLimitGuard,
   ],
   exports: [MockEngineService, EventsGateway],
 })

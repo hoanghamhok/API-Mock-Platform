@@ -13,28 +13,54 @@ import { User } from '../database/entities/user.entity';
 import { WorkspaceInvite } from '../database/entities/workspace-invite.entity';
 import { WorkspaceMember } from '../database/entities/workspace-member.entity';
 import { Workspace } from '../database/entities/workspace.entity';
+import { TypeOrmSlowQueryLogger } from './typeorm-slow-query.logger';
 
-export const createTypeOrmOptions = (config: ConfigService): TypeOrmModuleOptions => ({
-  type: 'postgres',
-  host: config.get<string>('DATABASE_HOST', 'localhost'),
-  port: config.get<number>('DATABASE_PORT', 5432),
-  username: config.get<string>('DATABASE_USER', 'postgres'),
-  password: config.get<string>('DATABASE_PASSWORD', 'postgres'),
-  database: config.get<string>('DATABASE_NAME', 'api_mock_platform'),
-  entities: [
-    User,
-    RefreshToken,
-    Workspace,
-    WorkspaceMember,
-    WorkspaceInvite,
-    Project,
-    ApiSpec,
-    MockRoute,
-    MockScenario,
-    MockRequestLog,
-    AiTestCase,
-    BreakingChangeReport,
-    AnalyticsEvent,
-  ],
-  synchronize: config.get<string>('DATABASE_SYNC', 'false') === 'true',
-});
+export const createTypeOrmOptions = (
+  config: ConfigService,
+): TypeOrmModuleOptions => {
+  const databaseHost = config.get<string>('DATABASE_HOST', 'localhost');
+  const databasePort = Number(config.get<string>('DATABASE_PORT', '5432'));
+  const databaseUser = config.get<string>('DATABASE_USER', 'postgres');
+  const databasePassword = config.get<string>('DATABASE_PASSWORD', 'postgres');
+  const databaseName = config.get<string>(
+    'DATABASE_NAME',
+    'api_mock_platform',
+  );
+  const databaseSync =
+    String(config.get<string | boolean>('DATABASE_SYNC', false)) === 'true';
+  const migrationsRun =
+    String(config.get<string | boolean>('DATABASE_MIGRATIONS_RUN', false)) ===
+    'true';
+  const slowQueryThreshold = Number(
+    config.get<string | number>('SLOW_QUERY_THRESHOLD_MS', 500),
+  );
+
+  return {
+    type: 'postgres',
+    host: databaseHost,
+    port: databasePort,
+    username: databaseUser,
+    password: databasePassword,
+    database: databaseName,
+    entities: [
+      User,
+      RefreshToken,
+      Workspace,
+      WorkspaceMember,
+      WorkspaceInvite,
+      Project,
+      ApiSpec,
+      MockRoute,
+      MockScenario,
+      MockRequestLog,
+      AiTestCase,
+      BreakingChangeReport,
+      AnalyticsEvent,
+    ],
+    synchronize: databaseSync,
+    migrations: ['dist/database/migrations/*.js'],
+    migrationsRun,
+    maxQueryExecutionTime: slowQueryThreshold,
+    logger: new TypeOrmSlowQueryLogger(slowQueryThreshold),
+  };
+};
