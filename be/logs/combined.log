@@ -1708,3 +1708,82 @@
 {"context":"GlobalExceptionFilter","level":"warn","message":"GET /workspaces/test failed with 404: \"Workspace not found\"","timestamp":"2026-05-12T10:53:50.322Z"}
 {"context":"GlobalExceptionFilter","level":"warn","message":"POST /workspaces/invites/accept failed with 403: \"Invite does not belong to the current user\"","timestamp":"2026-05-12T11:00:36.189Z"}
 {"context":"GlobalExceptionFilter","level":"warn","message":"POST /workspaces/invites/accept failed with 403: \"Invite does not belong to the current user\"","timestamp":"2026-05-12T11:00:39.927Z"}
+{"context":"NestFactory","level":"info","message":"Starting Nest application...","timestamp":"2026-05-19T14:09:26.914Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.915Z"}
+{"context":"InstanceLoader","level":"info","message":"PassportModule dependencies initialized","timestamp":"2026-05-19T14:09:26.916Z"}
+{"context":"InstanceLoader","level":"info","message":"AnalyticsModule dependencies initialized","timestamp":"2026-05-19T14:09:26.916Z"}
+{"context":"InstanceLoader","level":"info","message":"JobsModule dependencies initialized","timestamp":"2026-05-19T14:09:26.916Z"}
+{"context":"InstanceLoader","level":"info","message":"ConfigHostModule dependencies initialized","timestamp":"2026-05-19T14:09:26.917Z"}
+{"context":"InstanceLoader","level":"info","message":"WinstonModule dependencies initialized","timestamp":"2026-05-19T14:09:26.917Z"}
+{"context":"InstanceLoader","level":"info","message":"DiscoveryModule dependencies initialized","timestamp":"2026-05-19T14:09:26.917Z"}
+{"context":"InstanceLoader","level":"info","message":"ConfigModule dependencies initialized","timestamp":"2026-05-19T14:09:26.918Z"}
+{"context":"InstanceLoader","level":"info","message":"ConfigModule dependencies initialized","timestamp":"2026-05-19T14:09:26.918Z"}
+{"context":"InstanceLoader","level":"info","message":"BullModule dependencies initialized","timestamp":"2026-05-19T14:09:26.918Z"}
+{"context":"InstanceLoader","level":"info","message":"BullModule dependencies initialized","timestamp":"2026-05-19T14:09:26.919Z"}
+{"context":"InstanceLoader","level":"info","message":"ThrottlerModule dependencies initialized","timestamp":"2026-05-19T14:09:26.919Z"}
+{"context":"InstanceLoader","level":"info","message":"JwtModule dependencies initialized","timestamp":"2026-05-19T14:09:26.919Z"}
+{"context":"InstanceLoader","level":"info","message":"AppModule dependencies initialized","timestamp":"2026-05-19T14:09:26.920Z"}
+{"context":"InstanceLoader","level":"info","message":"BullModule dependencies initialized","timestamp":"2026-05-19T14:09:26.920Z"}
+{"context":"InstanceLoader","level":"info","message":"BullModule dependencies initialized","timestamp":"2026-05-19T14:09:26.920Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmCoreModule dependencies initialized","timestamp":"2026-05-19T14:09:26.920Z"}
+{"context":"InstanceLoader","level":"info","message":"HealthModule dependencies initialized","timestamp":"2026-05-19T14:09:26.920Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.921Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.921Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.921Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.922Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.922Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.922Z"}
+{"context":"InstanceLoader","level":"info","message":"TypeOrmModule dependencies initialized","timestamp":"2026-05-19T14:09:26.922Z"}
+{"context":"InstanceLoader","level":"info","message":"SpecsModule dependencies initialized","timestamp":"2026-05-19T14:09:26.922Z"}
+{"context":"InstanceLoader","level":"info","message":"MockEngineModule dependencies initialized","timestamp":"2026-05-19T14:09:26.923Z"}
+{"context":"InstanceLoader","level":"info","message":"AiModule dependencies initialized","timestamp":"2026-05-19T14:09:26.923Z"}
+{"context":"InstanceLoader","level":"info","message":"WorkspacesModule dependencies initialized","timestamp":"2026-05-19T14:09:26.923Z"}
+{"context":"InstanceLoader","level":"info","message":"ProjectsModule dependencies initialized","timestamp":"2026-05-19T14:09:26.924Z"}
+{"context":"InstanceLoader","level":"info","message":"AuthModule dependencies initialized","timestamp":"2026-05-19T14:09:26.924Z"}
+{"context":"WebSocketsController","level":"info","message":"EventsGateway subscribed to the \"join-project\" message","timestamp":"2026-05-19T14:09:26.925Z"}
+{"context":"WebSocketsController","level":"info","message":"AiGateway subscribed to the \"project.join\" message","timestamp":"2026-05-19T14:09:26.925Z"}
+{"context":"RoutesResolver","level":"info","message":"AuthController {/auth}:","timestamp":"2026-05-19T14:09:26.925Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/auth/register, POST} route","timestamp":"2026-05-19T14:09:26.925Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/auth/login, POST} route","timestamp":"2026-05-19T14:09:26.925Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/auth/refresh, POST} route","timestamp":"2026-05-19T14:09:26.926Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/auth/logout, POST} route","timestamp":"2026-05-19T14:09:26.926Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/auth/me, GET} route","timestamp":"2026-05-19T14:09:26.926Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/auth/google, GET} route","timestamp":"2026-05-19T14:09:26.926Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/auth/google/callback, GET} route","timestamp":"2026-05-19T14:09:26.927Z"}
+{"context":"RoutesResolver","level":"info","message":"WorkspacesController {/workspaces}:","timestamp":"2026-05-19T14:09:26.927Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces, POST} route","timestamp":"2026-05-19T14:09:26.927Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces, GET} route","timestamp":"2026-05-19T14:09:26.927Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/stats, GET} route","timestamp":"2026-05-19T14:09:26.927Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/invites/accept, POST} route","timestamp":"2026-05-19T14:09:26.927Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceRef/projects, GET} route","timestamp":"2026-05-19T14:09:26.928Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceRef/projects, POST} route","timestamp":"2026-05-19T14:09:26.928Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId, GET} route","timestamp":"2026-05-19T14:09:26.928Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId, PATCH} route","timestamp":"2026-05-19T14:09:26.928Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId, DELETE} route","timestamp":"2026-05-19T14:09:26.929Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId/members, GET} route","timestamp":"2026-05-19T14:09:26.929Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId/members/:memberId, PATCH} route","timestamp":"2026-05-19T14:09:26.929Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId/members/:memberId, DELETE} route","timestamp":"2026-05-19T14:09:26.929Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId/invites, POST} route","timestamp":"2026-05-19T14:09:26.930Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId/invites, GET} route","timestamp":"2026-05-19T14:09:26.930Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/workspaces/:workspaceId/invites/:inviteId, DELETE} route","timestamp":"2026-05-19T14:09:26.930Z"}
+{"context":"RoutesResolver","level":"info","message":"ProjectsController {/projects}:","timestamp":"2026-05-19T14:09:26.930Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId, GET} route","timestamp":"2026-05-19T14:09:26.930Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId/spec, GET} route","timestamp":"2026-05-19T14:09:26.931Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId/spec, PUT} route","timestamp":"2026-05-19T14:09:26.931Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId/endpoints, GET} route","timestamp":"2026-05-19T14:09:26.931Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId/test-cases, GET} route","timestamp":"2026-05-19T14:09:26.931Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId/logs, GET} route","timestamp":"2026-05-19T14:09:26.931Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId/analytics, GET} route","timestamp":"2026-05-19T14:09:26.932Z"}
+{"context":"RoutesResolver","level":"info","message":"SpecsController {/}:","timestamp":"2026-05-19T14:09:26.932Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/projects/:projectId/spec/upload, POST} route","timestamp":"2026-05-19T14:09:26.932Z"}
+{"context":"RoutesResolver","level":"info","message":"MockEngineController {/}:","timestamp":"2026-05-19T14:09:26.932Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/mock/:projectId/*, ALL} route","timestamp":"2026-05-19T14:09:26.932Z"}
+{"context":"RoutesResolver","level":"info","message":"AiController {/ai}:","timestamp":"2026-05-19T14:09:26.933Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/ai/generate-tests/:endpointId, POST} route","timestamp":"2026-05-19T14:09:26.933Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/ai/job-status/:jobId, GET} route","timestamp":"2026-05-19T14:09:26.933Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/ai/detect-changes/:projectId, POST} route","timestamp":"2026-05-19T14:09:26.933Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/ai/generate-data, POST} route","timestamp":"2026-05-19T14:09:26.934Z"}
+{"context":"RoutesResolver","level":"info","message":"HealthController {/health}:","timestamp":"2026-05-19T14:09:26.934Z"}
+{"context":"RouterExplorer","level":"info","message":"Mapped {/health, GET} route","timestamp":"2026-05-19T14:09:26.934Z"}
+{"context":"NestApplication","level":"info","message":"Nest application successfully started","timestamp":"2026-05-19T14:09:26.934Z"}
+{"level":"info","message":"API Mock Platform listening on port 3000","timestamp":"2026-05-19T14:09:26.935Z"}
