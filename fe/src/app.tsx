@@ -10,6 +10,7 @@ import { useUiStore } from './stores/ui-store';
 
 const LoginPage = lazy(() => import('./pages/auth/login').then((module) => ({ default: module.LoginPage })));
 const RegisterPage = lazy(() => import('./pages/auth/register').then((module) => ({ default: module.RegisterPage })));
+const AuthCallbackPage = lazy(() => import('./pages/auth/callback').then((module) => ({ default: module.AuthCallbackPage })));
 const DashboardPage = lazy(() => import('./pages/dashboard').then((module) => ({ default: module.DashboardPage })));
 const InviteAcceptPage = lazy(() => import('./pages/invite-accept').then((module) => ({ default: module.InviteAcceptPage })));
 const WorkspaceProjectsPage = lazy(() => import('./pages/workspace-projects').then((module) => ({ default: module.WorkspaceProjectsPage })));
@@ -28,6 +29,7 @@ export function App() {
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/auth/login" element={<LoginPage />} />
           <Route path="/auth/register" element={<RegisterPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
               <Route path="/dashboard" element={<DashboardPage />} />
@@ -38,6 +40,7 @@ export function App() {
               <Route path="/project/:id/analytics" element={<ProjectAnalyticsPage />} />
             </Route>
           </Route>
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </Suspense>
       <CommandPalette />

@@ -14,12 +14,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { errorMessage } from '@/api/client';
 import { projectApi } from '@/api/services';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ErrorState, LoadingState } from '@/components/states';
+import { EmptyState, ErrorState, LoadingState } from '@/components/states';
 import { formatDuration } from '@/lib/utils';
 
 const pieColors = ['#0e7490', '#65a30d', '#d97706', '#dc2626', '#64748b'];
+
+const formatHour = (time: string) =>
+  new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 export function ProjectAnalyticsPage() {
   const { id = '' } = useParams();
@@ -34,7 +38,7 @@ export function ProjectAnalyticsPage() {
   }
 
   if (analytics.isError || !analytics.data) {
-    return <main className="p-5"><ErrorState message="Could not load analytics." retry={() => analytics.refetch()} /></main>;
+    return <main className="p-5"><ErrorState message={errorMessage(analytics.error)} retry={() => analytics.refetch()} /></main>;
   }
 
   return (
@@ -43,6 +47,7 @@ export function ProjectAnalyticsPage() {
         <h1 className="text-xl font-semibold">Analytics</h1>
         <p className="text-sm text-muted-foreground">Traffic, latency, and status health over the last 24 hours.</p>
       </div>
+      {analytics.data.requestsByEndpoint.length ? null : <EmptyState title="No requests in the last 24 hours." />}
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Requests by endpoint</CardTitle></CardHeader>
@@ -50,7 +55,7 @@ export function ProjectAnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={analytics.data.requestsByEndpoint.slice(0, 10)}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="endpoint" fontSize={11} interval={0} angle={-20} height={70} />
+                <XAxis dataKey="endpoint" fontSize={11} interval={0} angle={-20} textAnchor="end" height={70} />
                 <YAxis allowDecimals={false} fontSize={11} />
                 <Tooltip />
                 <Bar dataKey="count" fill="#0e7490" radius={[4, 4, 0, 0]} />
@@ -65,9 +70,9 @@ export function ProjectAnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={analytics.data.requestsOverTime}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" fontSize={11} />
+                <XAxis dataKey="time" fontSize={11} tickFormatter={formatHour} />
                 <YAxis allowDecimals={false} fontSize={11} />
-                <Tooltip />
+                <Tooltip labelFormatter={formatHour} />
                 <Line type="monotone" dataKey="count" stroke="#0e7490" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -80,7 +85,7 @@ export function ProjectAnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Tooltip />
-                <Pie data={analytics.data.statusDistribution} dataKey="count" nameKey="status" outerRadius={110} label>
+                <Pie data={analytics.data.statusDistribution} dataKey="count" nameKey="status" outerRadius={110} label={({ name, value }) => `${name}: ${value}`}>
                   {analytics.data.statusDistribution.map((entry, index) => (
                     <Cell key={entry.status} fill={pieColors[index % pieColors.length]} />
                   ))}

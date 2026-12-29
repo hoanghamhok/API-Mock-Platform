@@ -14,14 +14,19 @@ import { Filter, X } from 'lucide-react';
 import { useEndpoints } from '@/hooks/use-endpoints';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useLogs } from '@/hooks/use-logs';
-import { useLogStore } from '@/stores/log-store';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { EmptyState, ErrorState, LoadingState } from '@/components/states';
+import { errorMessage } from '@/api/client';
 import { cn, formatDuration, statusTone } from '@/lib/utils';
 import type { RequestLog } from '@/types';
+
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
+
+const NO_LOGS: RequestLog[] = [];
 
 export function ProjectLogsPage() {
   const { id = '' } = useParams();
@@ -29,35 +34,24 @@ export function ProjectLogsPage() {
   const debouncedFilters = useDebounce(filters, 300);
   const [selected, setSelected] = useState<RequestLog | null>(null);
   const parentRef = useRef<HTMLDivElement | null>(null);
-  const logs = useLogStore((state) => state.logs);
-  const query = useLogs(id, debouncedFilters);
+  const { data: logs = NO_LOGS, isLive, ...query } = useLogs(id, debouncedFilters);
   const endpoints = useEndpoints(id);
 
-  const visibleLogs = useMemo(
-    () =>
-      logs.filter((log) => {
-        const endpointMatch = debouncedFilters.endpoint ? log.path.includes(debouncedFilters.endpoint) : true;
-        const methodMatch = debouncedFilters.method ? log.method === debouncedFilters.method.toUpperCase() : true;
-        const statusMatch = debouncedFilters.status ? String(log.responseStatusCode).startsWith(debouncedFilters.status) : true;
-        return endpointMatch && methodMatch && statusMatch;
-      }),
-    [debouncedFilters, logs],
-  );
   const rowVirtualizer = useVirtualizer({
-    count: visibleLogs.length,
+    count: logs.length,
     getScrollElement: () => parentRef.current,
     estimateSize: () => 68,
     overscan: 10,
   });
 
-  const timeline = useMemo(() => buildTimeline(visibleLogs), [visibleLogs]);
+  const timeline = useMemo(() => buildTimeline(logs), [logs]);
 
-  if (query.isLoading && !logs.length) {
+  if (query.isLoading) {
     return <LoadingState label="Loading request inspector" />;
   }
 
   if (query.isError) {
-    return <main className="p-5"><ErrorState message="Could not load request logs." retry={() => query.refetch()} /></main>;
+    return <main className="p-5"><ErrorState message={errorMessage(query.error)} retry={() => query.refetch()} /></main>;
   }
 
   return (
@@ -69,20 +63,34 @@ export function ProjectLogsPage() {
               <h1 className="text-xl font-semibold">Request Inspector</h1>
               <p className="text-sm text-muted-foreground">Live traffic for project {id}</p>
             </div>
-            <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700">WebSocket live</Badge>
+            {isLive ? (
+              <Badge className="border-emerald-200 bg-emerald-50 text-emerald-700">Live</Badge>
+            ) : (
+              <Badge className="border-amber-200 bg-amber-50 text-amber-700">Connecting...</Badge>
+            )}
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             <Input placeholder="Filter endpoint" value={filters.endpoint} onChange={(event) => setFilters({ ...filters, endpoint: event.target.value })} />
-            <Input placeholder="Method: GET" value={filters.method} onChange={(event) => setFilters({ ...filters, method: event.target.value })} />
-            <Input placeholder="Status: 2 / 4 / 5" value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })} />
+            <Select aria-label="Method" value={filters.method} onChange={(event) => setFilters({ ...filters, method: event.target.value })}>
+              <option value="">All methods</option>
+              {METHODS.map((method) => (
+                <option key={method}>{method}</option>
+              ))}
+            </Select>
+            <Select aria-label="Status" value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })}>
+              <option value="">All statuses</option>
+              {[2, 3, 4, 5].map((status) => (
+                <option key={status} value={status}>{status}xx</option>
+              ))}
+            </Select>
           </div>
         </div>
 
         <div ref={parentRef} className="min-h-0 flex-1 overflow-y-auto">
-          {visibleLogs.length ? (
+          {logs.length ? (
             <div className="relative bg-card" style={{ height: `${rowVirtualizer.getTotalSize()}px` }}>
               {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                const log = visibleLogs[virtualRow.index];
+                const log = logs[virtualRow.index];
                 return (
                   <LogRow
                     key={log.id ?? `${log.createdAt}-${virtualRow.index}`}
@@ -197,13 +205,18 @@ function DetailBlock({ title, value }: { title: string; value: unknown }) {
   );
 }
 
+/** Requests in each of the newest 30 minutes that had any, oldest first. */
 function buildTimeline(logs: RequestLog[]) {
-  const buckets = new Map<string, number>();
+  const countByMinute = new Map<number, number>();
   logs.forEach((log) => {
-    const date = new Date(log.createdAt);
-    date.setSeconds(0, 0);
-    const key = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    buckets.set(key, (buckets.get(key) ?? 0) + 1);
+    const minute = new Date(log.createdAt).setSeconds(0, 0);
+    countByMinute.set(minute, (countByMinute.get(minute) ?? 0) + 1);
   });
-  return [...buckets.entries()].slice(-30).map(([time, count]) => ({ time, count }));
+  return [...countByMinute]
+    .sort(([a], [b]) => a - b)
+    .slice(-30)
+    .map(([minute, count]) => ({
+      time: new Date(minute).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      count,
+    }));
 }

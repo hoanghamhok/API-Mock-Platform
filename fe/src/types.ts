@@ -29,8 +29,18 @@ export interface Endpoint {
   method: string;
   path: string;
   statusCode?: number;
-  requestSchema?: Record<string, unknown> | null;
+  /** A body the mock accepts, or null when the endpoint takes none. */
+  requestExample?: unknown;
   responseBody?: unknown;
+  scenarios?: Scenario[];
+}
+
+/** A documented response that the mock returns when it is asked for by name. */
+export interface Scenario {
+  id: string;
+  name: string;
+  statusCode: number;
+  responseBody: unknown;
 }
 
 export interface ApiSpec {
@@ -48,11 +58,16 @@ export interface TestCase {
   id?: string;
   title: string;
   description: string;
-  kind?: 'happy_path' | 'edge_case' | 'error_case';
   method: string;
   path: string;
   request: Record<string, unknown>;
   expectedResponse: Record<string, unknown>;
+  model?: string;
+}
+
+export interface AiJob {
+  status: 'waiting' | 'active' | 'delayed' | 'completed' | 'failed' | 'paused';
+  failedReason?: string;
 }
 
 export interface Change {
@@ -60,6 +75,18 @@ export interface Change {
   severity: 'low' | 'medium' | 'high' | 'critical';
   location: string;
   description: string;
+}
+
+export interface ChangeReport {
+  severity: Change['severity'];
+  summary: { breaking: number; nonBreaking: number; additions: number };
+  changes: Change[];
+}
+
+export interface LogFilters {
+  endpoint: string;
+  method: string;
+  status: string;
 }
 
 export interface RequestLog {

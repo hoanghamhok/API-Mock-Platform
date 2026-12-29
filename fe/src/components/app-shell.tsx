@@ -1,18 +1,26 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Box, LogOut, Moon, Sun } from 'lucide-react';
 import { Button } from './ui/button';
-import { useAuthStore } from '@/stores/auth-store';
+import { authApi } from '@/api/services';
+import { endSession } from '@/lib/session';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/stores/auth-store';
 import { useUiStore } from '@/stores/ui-store';
 
 const navItems = [{ to: '/dashboard', label: 'Dashboard' }];
 
 export function AppShell() {
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
   const darkMode = useUiStore((state) => state.darkMode);
   const toggleDarkMode = useUiStore((state) => state.toggleDarkMode);
-  const navigate = useNavigate();
+
+  const signOut = async () => {
+    // Sign out here even if the server does not answer.
+    await authApi.logout().catch(() => undefined);
+    endSession();
+    // A full page load also forgets which page was open, so the next user does not start there.
+    window.location.assign('/auth/login');
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -48,10 +56,7 @@ export function AppShell() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => {
-                logout();
-                navigate('/auth/login');
-              }}
+              onClick={signOut}
               aria-label="Log out"
             >
               <LogOut className="h-4 w-4" />

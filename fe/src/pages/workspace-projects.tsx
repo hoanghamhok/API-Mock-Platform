@@ -16,6 +16,7 @@ import {
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { errorMessage } from '@/api/client';
 import { workspaceApi } from '@/api/services';
 import type { Project } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -243,21 +244,15 @@ function CreateProjectDialog({ slug, open, onOpenChange }: { slug: string; open:
   const form = useForm<z.infer<typeof projectSchema>>({ resolver: zodResolver(projectSchema) });
   const mutation = useMutation({
     mutationFn: (values: z.infer<typeof projectSchema>) => workspaceApi.createProject(slug, values),
-    onMutate: async (values) => {
-      await queryClient.cancelQueries({ queryKey: ['workspace-projects', slug] });
-      const previous = queryClient.getQueryData(['workspace-projects', slug]);
-      queryClient.setQueryData(['workspace-projects', slug], (projects: unknown[] = []) => [
-        ...projects,
-        { id: `optimistic-${Date.now()}`, name: values.name, description: values.description },
+    onError: (error) => {
+      toast({ type: 'error', title: 'Project was not created', description: errorMessage(error) });
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['workspace-projects', slug] }),
+        queryClient.invalidateQueries({ queryKey: ['workspaces'] }),
+        queryClient.invalidateQueries({ queryKey: ['workspace-stats'] }),
       ]);
-      return { previous };
-    },
-    onError: (_error, _values, context) => {
-      queryClient.setQueryData(['workspace-projects', slug], context?.previous);
-      toast({ type: 'error', title: 'Project was not created' });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['workspace-projects', slug] });
       onOpenChange(false);
       form.reset();
       toast({ type: 'success', title: 'Project created' });
@@ -289,10 +284,10 @@ function InviteDialog({ slug, open, onOpenChange }: { slug: string; open: boolea
       const link = `${window.location.origin}/invites/accept?token=${encodeURIComponent(invite.token)}`;
       setInviteLink(link);
       setEmail('');
-      toast({ type: 'success', title: 'Invite sent' });
+      toast({ type: 'success', title: 'Invite link created' });
     },
-    onError: () => {
-      toast({ type: 'error', title: 'Could not send invite' });
+    onError: (error) => {
+      toast({ type: 'error', title: 'No invite was created', description: errorMessage(error) });
     },
   });
   const copyInviteLink = async () => {
@@ -321,7 +316,8 @@ function InviteDialog({ slug, open, onOpenChange }: { slug: string; open: boolea
           {inviteLink ? (
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
-                Send this link to the invited teammate. They need to sign in with the invited email before accepting.
+                Send this link to your teammate yourself, no email goes out. It works for 7 days, and only for the
+                invited address.
               </p>
               <div className="flex gap-2">
                 <Input readOnly value={inviteLink} />
@@ -336,9 +332,9 @@ function InviteDialog({ slug, open, onOpenChange }: { slug: string; open: boolea
           ) : (
             <>
               <Input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="teammate@example.com" />
-              {mutation.isError ? <p className="text-sm text-rose-600">Could not send invite.</p> : null}
+              {mutation.isError ? <p className="text-sm text-rose-600">{errorMessage(mutation.error)}</p> : null}
               <Button disabled={!email || mutation.isPending} onClick={() => mutation.mutate()}>
-                {mutation.isPending ? 'Sending...' : 'Send invite'}
+                {mutation.isPending ? 'Creating...' : 'Create invite link'}
               </Button>
             </>
           )}

@@ -4,7 +4,6 @@ import {
   Activity,
   ArrowRight,
   Boxes,
-  CalendarClock,
   FolderKanban,
   Plus,
   Search,
@@ -15,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { errorMessage } from '@/api/client';
 import { workspaceApi } from '@/api/services';
 import type { Workspace } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -249,8 +249,8 @@ function CreateWorkspaceDialog({
       toast({ type: 'success', title: 'Workspace created' });
       navigate(`/workspace/${workspace.slug}/projects`);
     },
-    onError: () => {
-      toast({ type: 'error', title: 'Workspace was not created' });
+    onError: (error) => {
+      toast({ type: 'error', title: 'Workspace was not created', description: errorMessage(error) });
     },
   });
 

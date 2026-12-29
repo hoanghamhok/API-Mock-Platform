@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Chrome, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { API_BASE_URL } from '@/api/client';
+import { errorMessage } from '@/api/client';
 import { authApi } from '@/api/services';
+import { GoogleButton } from '@/components/google-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuthStore } from '@/stores/auth-store';
@@ -20,6 +21,7 @@ type RegisterValues = z.infer<typeof schema>;
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const returnTo = (useLocation().state as { from?: string } | null)?.from ?? '/dashboard';
   const setAuth = useAuthStore((state) => state.setAuth);
   const {
     register,
@@ -32,9 +34,9 @@ export function RegisterPage() {
     try {
       const result = await authApi.register(values);
       setAuth(result.accessToken, result.user);
-      navigate('/dashboard', { replace: true });
-    } catch {
-      setError('root', { message: 'Could not create account. Try another email.' });
+      navigate(returnTo, { replace: true });
+    } catch (error) {
+      setError('root', { message: errorMessage(error) });
     }
   });
 
@@ -64,11 +66,7 @@ export function RegisterPage() {
           Register
         </Button>
       </form>
-      <div className="my-4 h-px bg-border" />
-      <Button variant="outline" className="w-full" onClick={() => window.location.assign(`${API_BASE_URL}/auth/google`)}>
-        <Chrome className="h-4 w-4" />
-        Continue with Google
-      </Button>
+      <GoogleButton returnTo={returnTo} />
     </AuthLayout>
   );
 }

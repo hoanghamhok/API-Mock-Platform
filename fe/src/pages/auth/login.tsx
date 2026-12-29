@@ -1,13 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Chrome, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
+import { errorMessage } from '@/api/client';
 import { authApi } from '@/api/services';
+import { GoogleButton } from '@/components/google-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuthStore } from '@/stores/auth-store';
-import { API_BASE_URL } from '@/api/client';
 import { AuthLayout } from './auth-layout';
 
 const schema = z.object({
@@ -19,7 +20,8 @@ type LoginValues = z.infer<typeof schema>;
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const returnTo = (useLocation().state as { from?: string } | null)?.from ?? '/dashboard';
   const setAuth = useAuthStore((state) => state.setAuth);
   const {
     register,
@@ -32,9 +34,9 @@ export function LoginPage() {
     try {
       const result = await authApi.login(values);
       setAuth(result.accessToken, result.user);
-      navigate((location.state as { from?: string } | null)?.from ?? '/dashboard', { replace: true });
-    } catch {
-      setError('root', { message: 'Email or password is incorrect.' });
+      navigate(returnTo, { replace: true });
+    } catch (error) {
+      setError('root', { message: errorMessage(error) });
     }
   });
 
@@ -45,6 +47,9 @@ export function LoginPage() {
       switchLabel="Need an account?"
       switchTo="/auth/register"
     >
+      {searchParams.get('error') === 'google' ? (
+        <p className="mb-4 text-sm text-rose-600">Google sign-in did not work. Please try again.</p>
+      ) : null}
       <form className="space-y-4" onSubmit={onSubmit}>
         <div>
           <Input placeholder="Email" autoComplete="email" {...register('email')} />
@@ -60,12 +65,7 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
-      <div className="my-4 h-px bg-border" />
-      <Button variant="outline" className="w-full" onClick={() => window.location.assign(`${API_BASE_URL}/auth/google`)}>
-        <Chrome className="h-4 w-4" />
-        Continue with Google
-      </Button>
-      <Link className="sr-only" to="/dashboard">Dashboard</Link>
+      <GoogleButton returnTo={returnTo} />
     </AuthLayout>
   );
 }

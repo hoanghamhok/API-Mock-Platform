@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Loader2, MailCheck, TriangleAlert } from 'lucide-react';
+import { errorMessage } from '@/api/client';
 import { workspaceApi } from '@/api/services';
 import { Button } from '@/components/ui/button';
 import { useUiStore } from '@/stores/ui-store';
@@ -51,7 +52,7 @@ export function InviteAcceptPage() {
         ) : mutation.isError ? (
           <div className="mt-5 rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
             <TriangleAlert className="mx-auto mb-2 h-4 w-4" />
-            The invite is invalid, expired, already used, or belongs to another email.
+            {errorMessage(mutation.error)}
           </div>
         ) : null}
 
