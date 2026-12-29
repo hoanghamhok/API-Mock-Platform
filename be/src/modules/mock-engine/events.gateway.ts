@@ -1,42 +1,34 @@
+import { JwtService } from '@nestjs/jwt';
 import {
   ConnectedSocket,
   MessageBody,
   SubscribeMessage,
   WebSocketGateway,
-  WebSocketServer,
 } from '@nestjs/websockets';
-import { Server, Socket } from 'socket.io';
-
-const corsOrigins = (process.env.CORS_ORIGINS ?? process.env.FRONTEND_URL ?? 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+import { Socket } from 'socket.io';
+import { gatewayCors } from '../../config/cors-origins';
+import { ProjectAccessService } from '../access/project-access.service';
+import { ProjectRoomGateway } from '../access/project-room.gateway';
 
 @WebSocketGateway({
-  cors: {
-    origin: corsOrigins,
-    credentials: true,
-  },
+  cors: gatewayCors,
   namespace: '/logs',
 })
-export class EventsGateway {
-  @WebSocketServer()
-  private server: Server;
+export class EventsGateway extends ProjectRoomGateway {
+  constructor(jwt: JwtService, access: ProjectAccessService) {
+    super(jwt, access);
+  }
 
   @SubscribeMessage('join-project')
   async joinProject(
     @ConnectedSocket() socket: Socket,
     @MessageBody('projectId') projectId: string,
   ) {
-    await socket.join(this.getProjectRoom(projectId));
-    return { event: 'project-joined', data: { projectId } };
+    const joined = await this.joinRoom(socket, projectId);
+    return { event: joined ? 'project-joined' : 'join-denied', data: { projectId } };
   }
 
   pushLog(projectId: string, log: Record<string, unknown>) {
-    this.server.to(this.getProjectRoom(projectId)).emit('request-log', log);
-  }
-
-  private getProjectRoom(projectId: string) {
-    return `project:${projectId}`;
+    this.emitToProject(projectId, 'request-log', log);
   }
 }

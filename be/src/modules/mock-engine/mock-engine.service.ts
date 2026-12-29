@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HttpMethod } from '../../database/entities/http-method.enum';
 import { MockRoute } from '../../database/entities/mock-route.entity';
+import { Project } from '../../database/entities/project.entity';
 import { RequestLogPayload, RequestLogService } from './request-log.service';
 import { ScenarioService } from './scenario.service';
 import { ValidatorService } from './validator.service';
@@ -33,11 +34,18 @@ export class MockEngineService {
     private readonly scenarios: ScenarioService,
     private readonly validator: ValidatorService,
     private readonly requestLogService: RequestLogService,
+    @InjectRepository(Project)
+    private readonly projects: Repository<Project>,
   ) {}
 
   async handleRequest(context: MockRequestContext): Promise<MockEngineResponse> {
     const startedAt = Date.now();
     let route: MockRoute | null = null;
+
+    // Deleted and made-up projects are turned away before anything is logged for them.
+    if (!(await this.projects.existsBy({ id: context.projectId }))) {
+      throw new NotFoundException('Mock project not found');
+    }
 
     try {
       route = await this.matchEndpoint(context.projectId, context.method, context.path);
@@ -139,11 +147,11 @@ export class MockEngineService {
           return '[^/]+';
         }
 
-        if (/^\{[^/]+\}$/.test(segment)) {
-          return '[^/]+';
-        }
-
-        return this.escapeRegex(segment);
+        // A segment can mix text and parameters, for example "{name}.json".
+        return segment
+          .split(/\{[^}]+\}/)
+          .map((text) => this.escapeRegex(text))
+          .join('[^/]+');
       })
       .join('/');
 
@@ -155,7 +163,7 @@ export class MockEngineService {
       .split('/')
       .filter(Boolean)
       .reduce((score, segment) => {
-        const isParam = segment.startsWith(':') || /^\{[^/]+\}$/.test(segment);
+        const isParam = segment.startsWith(':') || /\{[^}]+\}/.test(segment);
         return score + (isParam ? 1 : 10);
       }, 0);
   }
@@ -195,6 +203,7 @@ export class MockEngineService {
       durationMs: Date.now() - startedAt,
       ipAddress: context.ipAddress,
       userAgent: context.userAgent,
+      createdAt: new Date(startedAt).toISOString(),
     };
 
     await this.requestLogService.saveLog(payload);

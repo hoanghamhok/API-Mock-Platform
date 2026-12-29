@@ -9,7 +9,4 @@ config();
 
 const configService = new ConfigService(process.env);
 
-export default new DataSource({
-  ...createTypeOrmOptions(configService),
-  migrations: ['src/database/migrations/*.ts'],
-} as never);
+export default new DataSource(createTypeOrmOptions(configService) as never);

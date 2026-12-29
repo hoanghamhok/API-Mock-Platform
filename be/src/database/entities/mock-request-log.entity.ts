@@ -12,9 +12,9 @@ import { MockRoute } from './mock-route.entity';
 import { Project } from './project.entity';
 
 @Entity('mock_request_logs')
-@Index(['projectId', 'createdAt'])
-@Index(['projectId', 'responseStatusCode'])
-@Index(['projectId', 'method', 'path'])
+@Index('IDX_mock_logs_project_created', ['projectId', 'createdAt'])
+@Index('IDX_mock_logs_project_status', ['projectId', 'responseStatusCode'])
+@Index('IDX_mock_logs_project_method_path', ['projectId', 'method', 'path'])
 export class MockRequestLog {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -31,7 +31,10 @@ export class MockRequestLog {
   @Column({ type: 'uuid', nullable: true })
   routeId: string | null;
 
-  @ManyToOne(() => MockRoute, (route) => route.requestLogs, { onDelete: 'SET NULL', nullable: true })
+  @ManyToOne(() => MockRoute, (route) => route.requestLogs, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
   @JoinColumn({ name: 'routeId' })
   route: MockRoute | null;
 
@@ -41,19 +44,20 @@ export class MockRequestLog {
   @Column({ type: 'varchar', length: 900 })
   path: string;
 
-  @Column({ type: 'jsonb', default: {} })
+  // Clients send anything here, and jsonb would refuse a string that contains \u0000.
+  @Column({ type: 'json', default: {} })
   query: Record<string, unknown>;
 
-  @Column({ type: 'jsonb', default: {} })
+  @Column({ type: 'json', default: {} })
   requestHeaders: Record<string, unknown>;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ type: 'json', nullable: true })
   requestBody: unknown;
 
   @Column({ type: 'integer' })
   responseStatusCode: number;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ type: 'json', nullable: true })
   responseBody: unknown;
 
   @Column({ type: 'integer' })

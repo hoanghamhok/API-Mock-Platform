@@ -4,17 +4,20 @@ import {
   Param,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags } from '@nestjs/swagger';
-import { InjectRepository } from '@nestjs/typeorm';
-import { createHash } from 'crypto';
-import { memoryStorage } from 'multer';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import YAML from 'yaml';
-import { Repository } from 'typeorm';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { AuthenticatedUser } from '../../common/interfaces/authenticated-request.interface';
 import { SpecFileValidationPipe } from '../../common/pipes/spec-file-validation.pipe';
-import { ApiSpec, ApiSpecFormat } from '../../database/entities/api-spec.entity';
+import { ApiSpecFormat } from '../../database/entities/api-spec.entity';
+import { WorkspaceRole } from '../../database/entities/workspace-member.entity';
+import { ProjectAccessService } from '../access/project-access.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { SpecsService } from './specs.service';
 
 interface UploadedSpecFile {
   originalname: string;
@@ -23,59 +26,40 @@ interface UploadedSpecFile {
 }
 
 @ApiTags('specs')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller()
 export class SpecsController {
   constructor(
-    @InjectRepository(ApiSpec)
-    private readonly specs: Repository<ApiSpec>,
+    private readonly specs: SpecsService,
+    private readonly access: ProjectAccessService,
   ) {}
 
   @Post('projects/:projectId/spec/upload')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: { fileSize: 1024 * 1024 },
-    }),
-  )
+  // Without a storage option multer keeps the file in memory, which is what we want for 1 MB.
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 1024 * 1024 } }))
   async uploadSpec(
+    @CurrentUser() user: AuthenticatedUser,
     @Param('projectId') projectId: string,
     @UploadedFile(new SpecFileValidationPipe()) file: UploadedSpecFile,
   ) {
-    const raw = file.buffer.toString('utf8');
+    await this.access.requireRole(user.sub, projectId, WorkspaceRole.MEMBER);
     const isJson = file.originalname.toLowerCase().endsWith('.json');
-    const document = this.parseDocument(raw, isJson);
 
-    await this.specs.update({ projectId, isActive: true }, { isActive: false });
-    const spec = await this.specs.save(
-      this.specs.create({
-        projectId,
-        name: this.specName(document, file.originalname),
-        version: this.specVersion(document),
-        format: isJson ? ApiSpecFormat.JSON : ApiSpecFormat.YAML,
-        document,
-        contentHash: createHash('sha256').update(raw).digest('hex'),
-        isActive: true,
-      }),
-    );
-
-    return spec;
+    return this.specs.activate({
+      projectId,
+      userId: user.sub,
+      document: this.parseDocument(file.buffer.toString('utf8'), isJson),
+      format: isJson ? ApiSpecFormat.JSON : ApiSpecFormat.YAML,
+      fallbackName: file.originalname,
+    });
   }
 
-  private parseDocument(raw: string, isJson: boolean) {
+  private parseDocument(raw: string, isJson: boolean): unknown {
     try {
       return isJson ? JSON.parse(raw) : YAML.parse(raw);
     } catch {
       throw new BadRequestException('Spec file contains invalid JSON/YAML');
     }
-  }
-
-  private specName(document: Record<string, unknown>, fallback: string) {
-    const info = typeof document.info === 'object' && document.info !== null ? document.info as Record<string, unknown> : {};
-    return typeof info.title === 'string' ? info.title : fallback;
-  }
-
-  private specVersion(document: Record<string, unknown>) {
-    const info = typeof document.info === 'object' && document.info !== null ? document.info as Record<string, unknown> : {};
-    return typeof info.version === 'string' ? info.version : '1.0.0';
   }
 }

@@ -19,6 +19,7 @@ const createService = (routes: Partial<MockRoute>[]) =>
     {} as never,
     {} as never,
     {} as never,
+    {} as never,
   );
 
 test('matchEndpoint matches colon path params', async () => {

@@ -20,8 +20,8 @@ export enum ApiSpecFormat {
 }
 
 @Entity('api_specs')
-@Index(['projectId', 'isActive'])
-@Index(['projectId', 'createdAt'])
+@Index('IDX_api_specs_project_active', ['projectId', 'isActive'])
+@Index('IDX_api_specs_project_created', ['projectId', 'createdAt'])
 export class ApiSpec {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -43,7 +43,8 @@ export class ApiSpec {
   @Column({ type: 'enum', enum: ApiSpecFormat })
   format: ApiSpecFormat;
 
-  @Column({ type: 'jsonb' })
+  /** `json` and not `jsonb`: jsonb sorts the keys, and people want their spec back as they wrote it. */
+  @Column({ type: 'json' })
   document: Record<string, unknown>;
 
   @Column({ type: 'varchar', length: 64 })

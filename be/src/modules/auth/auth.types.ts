@@ -1,21 +1,25 @@
-import { AuthProvider, User } from '../../database/entities/user.entity';
+import { User } from '../../database/entities/user.entity';
 
-export interface TokenPair {
+export type PublicUser = Pick<User, 'id' | 'email' | 'name' | 'avatarUrl' | 'provider'>;
+
+/** What the client receives in the response body. */
+export interface AuthResponse {
   accessToken: string;
-  refreshToken: string;
+  user: PublicUser;
 }
 
-export interface AuthResponse extends TokenPair {
-  user: Pick<User, 'id' | 'email' | 'name' | 'avatarUrl' | 'provider'>;
+/** The refresh token leaves the server only inside an httpOnly cookie. */
+export interface AuthSession extends AuthResponse {
+  refreshToken: string;
+  refreshTokenExpiresAt: Date;
 }
 
 export interface GoogleProfile {
-  provider: AuthProvider.GOOGLE;
   providerId: string;
   email: string;
+  emailVerified: boolean;
   name: string;
   avatarUrl: string | null;
-  emailVerified: boolean;
 }
 
 export interface RequestMetadata {

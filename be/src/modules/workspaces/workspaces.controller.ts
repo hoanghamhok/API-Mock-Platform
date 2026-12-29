@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   UseGuards,
@@ -72,10 +73,7 @@ export class WorkspacesController {
 
   @Get(':workspaceId')
   @ApiOkResponse({ description: 'Workspace detail' })
-  findOne(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('workspaceId') workspaceId: string,
-  ) {
+  findOne(@CurrentUser() user: AuthenticatedUser, @Param('workspaceId') workspaceId: string) {
     return this.workspacesService.findOne(user.sub, workspaceId);
   }
 
@@ -91,19 +89,13 @@ export class WorkspacesController {
 
   @Delete(':workspaceId')
   @ApiOkResponse({ description: 'Workspace deleted' })
-  remove(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('workspaceId') workspaceId: string,
-  ) {
+  remove(@CurrentUser() user: AuthenticatedUser, @Param('workspaceId') workspaceId: string) {
     return this.workspacesService.remove(user.sub, workspaceId);
   }
 
   @Get(':workspaceId/members')
   @ApiOkResponse({ description: 'Workspace members' })
-  listMembers(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('workspaceId') workspaceId: string,
-  ) {
+  listMembers(@CurrentUser() user: AuthenticatedUser, @Param('workspaceId') workspaceId: string) {
     return this.workspacesService.listMembers(user.sub, workspaceId);
   }
 
@@ -112,7 +104,7 @@ export class WorkspacesController {
   updateMemberRole(
     @CurrentUser() user: AuthenticatedUser,
     @Param('workspaceId') workspaceId: string,
-    @Param('memberId') memberId: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
     @Body() dto: UpdateMemberRoleDto,
   ) {
     return this.workspacesService.updateMemberRole(user.sub, workspaceId, memberId, dto);
@@ -123,7 +115,7 @@ export class WorkspacesController {
   removeMember(
     @CurrentUser() user: AuthenticatedUser,
     @Param('workspaceId') workspaceId: string,
-    @Param('memberId') memberId: string,
+    @Param('memberId', ParseUUIDPipe) memberId: string,
   ) {
     return this.workspacesService.removeMember(user.sub, workspaceId, memberId);
   }
@@ -140,10 +132,7 @@ export class WorkspacesController {
 
   @Get(':workspaceId/invites')
   @ApiOkResponse({ description: 'Workspace invites' })
-  listInvites(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('workspaceId') workspaceId: string,
-  ) {
+  listInvites(@CurrentUser() user: AuthenticatedUser, @Param('workspaceId') workspaceId: string) {
     return this.workspacesService.listInvites(user.sub, workspaceId);
   }
 
@@ -152,7 +141,7 @@ export class WorkspacesController {
   revokeInvite(
     @CurrentUser() user: AuthenticatedUser,
     @Param('workspaceId') workspaceId: string,
-    @Param('inviteId') inviteId: string,
+    @Param('inviteId', ParseUUIDPipe) inviteId: string,
   ) {
     return this.workspacesService.revokeInvite(user.sub, workspaceId, inviteId);
   }

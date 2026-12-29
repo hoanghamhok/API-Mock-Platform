@@ -1,93 +1,54 @@
-import 'reflect-metadata';
-import bcrypt from 'bcryptjs';
-import dataSource from '../data-source';
-import { ApiSpec, ApiSpecFormat } from '../entities/api-spec.entity';
-import { HttpMethod } from '../entities/http-method.enum';
-import { MockRoute } from '../entities/mock-route.entity';
-import { Project } from '../entities/project.entity';
+import { NestFactory } from '@nestjs/core';
+import { DataSource } from 'typeorm';
+import { AppModule } from '../../app.module';
+import { AuthService } from '../../modules/auth/auth.service';
+import { SpecsService } from '../../modules/specs/specs.service';
+import { WorkspacesService } from '../../modules/workspaces/workspaces.service';
+import { ApiSpecFormat } from '../entities/api-spec.entity';
 import { User } from '../entities/user.entity';
-import { Workspace } from '../entities/workspace.entity';
-import { WorkspaceMember, WorkspaceRole } from '../entities/workspace-member.entity';
+import { petstore } from './petstore';
 
+const DEMO_USER = { email: 'demo@example.com', name: 'Demo User', password: 'DemoPassword123!' };
+
+/** Creates a demo account with one project. Run it again to put the demo spec back. */
 async function seed() {
-  await dataSource.initialize();
+  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['warn', 'error'] });
+  try {
+    const workspaces = app.get(WorkspacesService);
+    const users = app.get(DataSource).getRepository(User);
 
-  const users = dataSource.getRepository(User);
-  const workspaces = dataSource.getRepository(Workspace);
-  const members = dataSource.getRepository(WorkspaceMember);
-  const projects = dataSource.getRepository(Project);
-  const specs = dataSource.getRepository(ApiSpec);
-  const routes = dataSource.getRepository(MockRoute);
+    if (!(await users.existsBy({ email: DEMO_USER.email }))) {
+      await app.get(AuthService).register(DEMO_USER, { ipAddress: null, userAgent: null });
+    }
+    const { id: userId } = await users.findOneByOrFail({ email: DEMO_USER.email });
 
-  const user = await users.save(
-    users.create({
-      email: 'demo@example.com',
-      name: 'Demo User',
-      passwordHash: await bcrypt.hash('DemoPassword123!', 10),
-    }),
-  );
-  const workspace = await workspaces.save(workspaces.create({ name: 'Demo Workspace', slug: 'demo' }));
-  await members.save(members.create({ workspaceId: workspace.id, userId: user.id, role: WorkspaceRole.OWNER }));
-  const project = await projects.save(
-    projects.create({
-      workspaceId: workspace.id,
-      name: 'Petstore Mock',
-      slug: 'petstore-mock',
-      description: 'Demo OpenAPI mock project',
-    }),
-  );
+    const [ownWorkspace] = await workspaces.findAll(userId);
+    const workspace = ownWorkspace ?? (await workspaces.create(userId, { name: 'Demo Workspace' }));
 
-  const document = {
-    openapi: '3.0.0',
-    info: { title: 'Petstore Demo', version: '1.0.0' },
-    paths: {
-      '/pets': {
-        get: {
-          responses: {
-            '200': {
-              description: 'Pets',
-              content: { 'application/json': { schema: { type: 'array', items: { type: 'object' } } } },
-            },
-          },
-        },
-      },
-    },
-  };
+    const [ownProject] = await workspaces.listProjects(userId, workspace.id);
+    const project =
+      ownProject ??
+      (await workspaces.createProject(userId, workspace.id, {
+        name: 'Petstore Mock',
+        description: 'A small pet shop API to try things out with.',
+      }));
 
-  const spec = await specs.save(
-    specs.create({
+    await app.get(SpecsService).activate({
       projectId: project.id,
-      name: 'Petstore Demo',
-      version: '1.0.0',
+      userId,
+      document: petstore,
       format: ApiSpecFormat.JSON,
-      document,
-      contentHash: 'demo-seed',
-      isActive: true,
-      uploadedById: user.id,
-    }),
-  );
+    });
 
-  await routes.save(
-    routes.create({
-      projectId: project.id,
-      specId: spec.id,
-      method: HttpMethod.GET,
-      path: '/pets',
-      requestSchema: null,
-      statusCode: 200,
-      responseHeaders: { 'content-type': 'application/json' },
-      responseBody: [{ id: 'pet_001', name: 'Milo', adoptedAt: '2026-05-12' }],
-      latencyMs: 80,
-    }),
-  );
-
-  await dataSource.destroy();
+    const port = process.env.PORT ?? 3000;
+    console.log(`Sign in as ${DEMO_USER.email} with the password ${DEMO_USER.password}`);
+    console.log(`Try the mock: http://localhost:${port}/mock/${project.id}/pets`);
+  } finally {
+    await app.close();
+  }
 }
 
-seed().catch(async (error) => {
+seed().catch((error) => {
   console.error(error);
-  if (dataSource.isInitialized) {
-    await dataSource.destroy();
-  }
-  process.exit(1);
+  process.exitCode = 1;
 });

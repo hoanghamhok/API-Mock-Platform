@@ -29,7 +29,8 @@ export class User {
   @Column({ type: 'varchar', length: 160 })
   name: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  /** Left out of every query unless it is asked for, so it cannot reach a response by accident. */
+  @Column({ type: 'varchar', nullable: true, select: false })
   passwordHash: string | null;
 
   @Column({ type: 'enum', enum: AuthProvider, default: AuthProvider.LOCAL })

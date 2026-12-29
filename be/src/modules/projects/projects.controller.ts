@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-request.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { LogFiltersDto } from './dto/log-filters.dto';
 import { UpdateProjectSpecDto } from './dto/update-project-spec.dto';
 import { ProjectsService } from './projects.service';
 
@@ -52,7 +53,7 @@ export class ProjectsController {
   logs(
     @CurrentUser() user: AuthenticatedUser,
     @Param('projectId') projectId: string,
-    @Query() filters: Record<string, string | undefined>,
+    @Query() filters: LogFiltersDto,
   ) {
     return this.projectsService.logs(user.sub, projectId, filters);
   }

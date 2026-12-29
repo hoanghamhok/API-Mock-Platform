@@ -1,3 +1,4 @@
+# Only the databases, for running the backend and the frontend with npm.
 services:
   postgres:
     image: postgres:16-alpine
@@ -7,9 +8,8 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: api_mock_platform
-      POSTGRES_HOST_AUTH_METHOD: trust
     ports:
-      - "55432:5432"
+      - "127.0.0.1:55432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
     command: redis-server --appendonly yes
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:

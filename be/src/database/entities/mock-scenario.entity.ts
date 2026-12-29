@@ -46,7 +46,7 @@ export class MockScenario {
   @Column({ type: 'jsonb', default: {} })
   responseHeaders: Record<string, string>;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ type: 'json', nullable: true })
   responseBody: unknown;
 
   @Column({ type: 'jsonb', nullable: true })

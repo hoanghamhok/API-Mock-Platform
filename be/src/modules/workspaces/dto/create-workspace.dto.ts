@@ -1,15 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsObject,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { IsObject, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Trim } from '../../../common/decorators/trim.decorator';
 
 export class CreateWorkspaceDto {
   @ApiProperty({ example: 'Acme Platform' })
+  @Trim()
   @IsString()
   @MinLength(2)
   @MaxLength(160)
@@ -25,6 +20,7 @@ export class CreateWorkspaceDto {
 
   @ApiPropertyOptional({ example: 'Shared mock APIs for Acme services' })
   @IsOptional()
+  @Trim()
   @IsString()
   @MaxLength(1000)
   description?: string;

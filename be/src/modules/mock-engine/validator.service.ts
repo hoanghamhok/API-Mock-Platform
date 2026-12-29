@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import Ajv, { ErrorObject, ValidateFunction } from 'ajv';
+import addFormats from 'ajv-formats';
+import { JsonObject } from '../../common/openapi/json';
+
+const MAX_COMPILED_SCHEMAS = 500;
 
 export interface ValidationResult {
   valid: boolean;
@@ -8,21 +12,16 @@ export interface ValidationResult {
 
 @Injectable()
 export class ValidatorService {
-  private readonly ajv = new Ajv({
-    allErrors: true,
-    strict: false,
-    coerceTypes: false,
-  });
+  private ajv = createAjv();
+  private readonly compiled = new Map<string, ValidateFunction>();
 
-  private readonly compiledSchemas = new WeakMap<object, ValidateFunction>();
-
-  validate(body: unknown, schema: Record<string, unknown> | null | undefined): ValidationResult {
+  validate(body: unknown, schema: JsonObject | null | undefined): ValidationResult {
     if (!schema || Object.keys(schema).length === 0) {
       return { valid: true, errors: [] };
     }
 
     try {
-      const validate = this.getValidator(schema);
+      const validate = this.compile(schema);
       const valid = validate(body);
 
       return {
@@ -35,15 +34,24 @@ export class ValidatorService {
     }
   }
 
-  private getValidator(schema: Record<string, unknown>) {
-    const cached = this.compiledSchemas.get(schema);
+  /** Throws when the schema itself is wrong, so a bad spec can be refused before it is saved. */
+  compile(schema: JsonObject): ValidateFunction {
+    // Schemas are read from the database, so the object is new on every request.
+    // Comparing by content is what makes the cache work.
+    const key = JSON.stringify(schema);
+    const cached = this.compiled.get(key);
     if (cached) {
       return cached;
     }
 
-    const compiled = this.ajv.compile(schema);
-    this.compiledSchemas.set(schema, compiled);
-    return compiled;
+    if (this.compiled.size >= MAX_COMPILED_SCHEMAS) {
+      // Ajv remembers every schema it compiled, so both have to go.
+      this.compiled.clear();
+      this.ajv = createAjv();
+    }
+    const validate = this.ajv.compile(schema);
+    this.compiled.set(key, validate);
+    return validate;
   }
 
   private formatErrors(errors: ErrorObject[]) {
@@ -52,4 +60,10 @@ export class ValidatorService {
       return `${path} ${error.message ?? 'is invalid'}`.trim();
     });
   }
+}
+
+function createAjv() {
+  const ajv = new Ajv({ allErrors: true, strict: false, logger: false });
+  addFormats(ajv);
+  return ajv;
 }

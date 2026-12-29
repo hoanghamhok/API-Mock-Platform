@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { join } from 'path';
 import { AnalyticsEvent } from '../database/entities/analytics-event.entity';
 import { AiTestCase } from '../database/entities/ai-test-case.entity';
 import { ApiSpec } from '../database/entities/api-spec.entity';
@@ -15,25 +16,16 @@ import { WorkspaceMember } from '../database/entities/workspace-member.entity';
 import { Workspace } from '../database/entities/workspace.entity';
 import { TypeOrmSlowQueryLogger } from './typeorm-slow-query.logger';
 
-export const createTypeOrmOptions = (
-  config: ConfigService,
-): TypeOrmModuleOptions => {
+export const createTypeOrmOptions = (config: ConfigService): TypeOrmModuleOptions => {
   const databaseHost = config.get<string>('DATABASE_HOST', 'localhost');
   const databasePort = Number(config.get<string>('DATABASE_PORT', '5432'));
   const databaseUser = config.get<string>('DATABASE_USER', 'postgres');
   const databasePassword = config.get<string>('DATABASE_PASSWORD', 'postgres');
-  const databaseName = config.get<string>(
-    'DATABASE_NAME',
-    'api_mock_platform',
-  );
-  const databaseSync =
-    String(config.get<string | boolean>('DATABASE_SYNC', false)) === 'true';
+  const databaseName = config.get<string>('DATABASE_NAME', 'api_mock_platform');
+  const databaseSync = String(config.get<string | boolean>('DATABASE_SYNC', false)) === 'true';
   const migrationsRun =
-    String(config.get<string | boolean>('DATABASE_MIGRATIONS_RUN', false)) ===
-    'true';
-  const slowQueryThreshold = Number(
-    config.get<string | number>('SLOW_QUERY_THRESHOLD_MS', 500),
-  );
+    String(config.get<string | boolean>('DATABASE_MIGRATIONS_RUN', false)) === 'true';
+  const slowQueryThreshold = Number(config.get<string | number>('SLOW_QUERY_THRESHOLD_MS', 500));
 
   return {
     type: 'postgres',
@@ -58,7 +50,8 @@ export const createTypeOrmOptions = (
       AnalyticsEvent,
     ],
     synchronize: databaseSync,
-    migrations: ['dist/database/migrations/*.js'],
+    // Relative to this file, so it finds .ts in development and .js after the build.
+    migrations: [join(__dirname, '../database/migrations/*.{ts,js}')],
     migrationsRun,
     maxQueryExecutionTime: slowQueryThreshold,
     logger: new TypeOrmSlowQueryLogger(slowQueryThreshold),

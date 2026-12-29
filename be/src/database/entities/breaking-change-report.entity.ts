@@ -18,7 +18,7 @@ export enum BreakingChangeSeverity {
 }
 
 @Entity('breaking_change_reports')
-@Index(['baseSpecId', 'candidateSpecId'])
+@Index('IDX_breaking_reports_pair', ['baseSpecId', 'candidateSpecId'])
 export class BreakingChangeReport {
   @PrimaryGeneratedColumn('uuid')
   id: string;

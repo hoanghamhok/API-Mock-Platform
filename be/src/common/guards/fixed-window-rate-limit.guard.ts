@@ -12,9 +12,11 @@ interface Bucket {
   resetAt: number;
 }
 
+/** Counts requests per key in this process. Several servers would each keep their own count. */
 @Injectable()
 export abstract class FixedWindowRateLimitGuard implements CanActivate {
   private readonly buckets = new Map<string, Bucket>();
+  private nextSweepAt = 0;
 
   protected abstract readonly limit: number;
   protected readonly ttlMs = 60_000;
@@ -23,6 +25,7 @@ export abstract class FixedWindowRateLimitGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request>();
     const key = this.getKey(request);
     const now = Date.now();
+    this.sweep(now);
     const bucket = this.buckets.get(key);
 
     if (!bucket || bucket.resetAt <= now) {
@@ -42,6 +45,19 @@ export abstract class FixedWindowRateLimitGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  /** Keys come from the URL, so without this anyone could grow the map until memory runs out. */
+  private sweep(now: number) {
+    if (now < this.nextSweepAt) {
+      return;
+    }
+    this.nextSweepAt = now + this.ttlMs;
+    for (const [key, bucket] of this.buckets) {
+      if (bucket.resetAt <= now) {
+        this.buckets.delete(key);
+      }
+    }
   }
 
   protected abstract getKey(request: Request): string;

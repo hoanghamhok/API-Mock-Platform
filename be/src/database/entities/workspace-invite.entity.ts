@@ -6,7 +6,6 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
-  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from './user.entity';
@@ -21,7 +20,11 @@ export enum WorkspaceInviteStatus {
 }
 
 @Entity('workspace_invites')
-@Unique(['workspaceId', 'email', 'status'])
+// One open invite per address. Accepted and revoked ones stay as history, as many as there are.
+@Index('UQ_workspace_invites_pending', ['workspaceId', 'email'], {
+  unique: true,
+  where: `"status" = 'pending'`,
+})
 export class WorkspaceInvite {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -41,6 +44,7 @@ export class WorkspaceInvite {
   @Column({ type: 'enum', enum: WorkspaceRole, default: WorkspaceRole.MEMBER })
   role: WorkspaceRole;
 
+  @Index('IDX_workspace_invites_token')
   @Column({ type: 'varchar', length: 255 })
   tokenHash: string;
 

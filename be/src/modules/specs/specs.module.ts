@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { ApiSpec } from '../../database/entities/api-spec.entity';
-import { MockRoute } from '../../database/entities/mock-route.entity';
+import { AccessModule } from '../access/access.module';
+import { MockEngineModule } from '../mock-engine/mock-engine.module';
 import { SpecsController } from './specs.controller';
+import { SpecsService } from './specs.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ApiSpec, MockRoute])],
+  imports: [AccessModule, MockEngineModule],
   controllers: [SpecsController],
+  providers: [SpecsService],
+  exports: [SpecsService],
 })
 export class SpecsModule {}

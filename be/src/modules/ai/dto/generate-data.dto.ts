@@ -1,9 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsObject } from 'class-validator';
-import { JSONSchema } from '../ai.types';
+import { JsonObject } from '../../../common/openapi/json';
 
 export class GenerateDataDto {
   @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
     example: {
       type: 'object',
       properties: {
@@ -13,5 +15,5 @@ export class GenerateDataDto {
     },
   })
   @IsObject()
-  schema: JSONSchema;
+  schema: JsonObject;
 }

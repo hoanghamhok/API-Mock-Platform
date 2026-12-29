@@ -1,29 +1,35 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { RefreshToken } from '../../database/entities/refresh-token.entity';
-import { User } from '../../database/entities/user.entity';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { GoogleStrategy } from './strategies/google.strategy';
+import { GoogleStrategy } from './google/google.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
   imports: [
-    ConfigModule,
     PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        secret: config.get<string>('JWT_ACCESS_SECRET', 'change_this_access_secret'),
+        secret: config.getOrThrow<string>('JWT_ACCESS_SECRET'),
       }),
     }),
-    TypeOrmModule.forFeature([User, RefreshToken]),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, GoogleStrategy],
-  exports: [AuthService],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    {
+      // Google sign-in is optional, and passport refuses to start without a client id.
+      provide: GoogleStrategy,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        config.get<string>('GOOGLE_CLIENT_ID') ? new GoogleStrategy(config) : null,
+    },
+  ],
+  // The WebSocket gateways check access tokens with the same JwtService.
+  exports: [JwtModule],
 })
 export class AuthModule {}

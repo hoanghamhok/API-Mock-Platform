@@ -3,6 +3,7 @@ import Joi from 'joi';
 export const envValidationSchema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
   PORT: Joi.number().port().default(3000),
+  TRUST_PROXY: Joi.number().integer().min(0).default(0),
   FRONTEND_URL: Joi.string().uri().default('http://localhost:5173'),
   CORS_ORIGINS: Joi.string().allow('').optional(),
   DATABASE_HOST: Joi.string().default('localhost'),
@@ -11,8 +12,10 @@ export const envValidationSchema = Joi.object({
   DATABASE_PASSWORD: Joi.string().default('postgres'),
   DATABASE_NAME: Joi.string().default('api_mock_platform'),
   DATABASE_SYNC: Joi.boolean().truthy('true').falsy('false').default(false),
+  DATABASE_MIGRATIONS_RUN: Joi.boolean().truthy('true').falsy('false').default(false),
   REDIS_HOST: Joi.string().default('localhost'),
   REDIS_PORT: Joi.number().port().default(6379),
+  REDIS_DB: Joi.number().integer().min(0).default(0),
   JWT_ACCESS_SECRET: Joi.when('NODE_ENV', {
     is: 'production',
     then: Joi.string().min(32).required(),
@@ -26,7 +29,11 @@ export const envValidationSchema = Joi.object({
   JWT_ACCESS_TTL: Joi.string().default('15m'),
   JWT_REFRESH_TTL: Joi.string().default('7d'),
   GOOGLE_CLIENT_ID: Joi.string().allow('').optional(),
-  GOOGLE_CLIENT_SECRET: Joi.string().allow('').optional(),
+  GOOGLE_CLIENT_SECRET: Joi.when('GOOGLE_CLIENT_ID', {
+    is: Joi.string().min(1).required(),
+    then: Joi.string().required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
   GOOGLE_CALLBACK_URL: Joi.string().uri().optional(),
   OPENAI_API_KEY: Joi.string().allow('').optional(),
   OPENAI_MODEL: Joi.string().default('gpt-4o-mini'),
@@ -34,5 +41,6 @@ export const envValidationSchema = Joi.object({
   RATE_LIMIT_GLOBAL_LIMIT: Joi.number().default(100),
   RATE_LIMIT_MOCK_LIMIT: Joi.number().default(1000),
   RATE_LIMIT_AI_LIMIT: Joi.number().default(10),
+  RATE_LIMIT_AUTH_LIMIT: Joi.number().default(10),
   SLOW_QUERY_THRESHOLD_MS: Joi.number().default(500),
 });

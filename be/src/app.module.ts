@@ -16,14 +16,12 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { SpecsModule } from './modules/specs/specs.module';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 import { envValidationSchema } from './config/env.validation';
+import { redisOptions } from './config/redis.config';
 import { createTypeOrmOptions } from './config/typeorm.config';
-import { JobsModule } from './jobs/jobs.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
-  
   imports: [
-    
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env.local', '.env'],
@@ -45,12 +43,7 @@ import { HealthModule } from './modules/health/health.module';
     }),
     BullModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        redis: {
-          host: config.get<string>('REDIS_HOST', 'localhost'),
-          port: config.get<number>('REDIS_PORT', 6379),
-        },
-      }),
+      useFactory: (config: ConfigService) => ({ redis: redisOptions(config) }),
     }),
     AuthModule,
     WorkspacesModule,
@@ -60,7 +53,6 @@ import { HealthModule } from './modules/health/health.module';
     AiModule,
     AnalyticsModule,
     HealthModule,
-    JobsModule,
   ],
   providers: [
     {

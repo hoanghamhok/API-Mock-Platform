@@ -1,15 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsObject,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { IsObject, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { Trim } from '../../../common/decorators/trim.decorator';
 
 export class CreateProjectDto {
   @ApiProperty({ example: 'Petstore Mock' })
+  @Trim()
   @IsString()
   @MinLength(2)
   @MaxLength(160)
@@ -25,6 +20,7 @@ export class CreateProjectDto {
 
   @ApiPropertyOptional({ example: 'Mock APIs for Petstore clients' })
   @IsOptional()
+  @Trim()
   @IsString()
   @MaxLength(1000)
   description?: string;

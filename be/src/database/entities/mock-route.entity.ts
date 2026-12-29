@@ -18,8 +18,8 @@ import { Project } from './project.entity';
 
 @Entity('mock_routes')
 @Unique(['projectId', 'method', 'path'])
-@Index(['projectId', 'enabled'])
-@Index(['projectId', 'method'])
+@Index('IDX_mock_routes_project_enabled', ['projectId', 'enabled'])
+@Index('IDX_mock_routes_project_method', ['projectId', 'method'])
 export class MockRoute {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -46,7 +46,7 @@ export class MockRoute {
   @Column({ type: 'varchar', length: 600 })
   path: string;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ type: 'json', nullable: true })
   requestSchema: Record<string, unknown> | null;
 
   @Column({ type: 'integer', default: 200 })
@@ -55,7 +55,7 @@ export class MockRoute {
   @Column({ type: 'jsonb', default: {} })
   responseHeaders: Record<string, string>;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ type: 'json', nullable: true })
   responseBody: unknown;
 
   @Column({ type: 'integer', default: 0 })

@@ -1,5 +1,15 @@
-import { All, Controller, Param, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  All,
+  Controller,
+  MethodNotAllowedException,
+  NotFoundException,
+  Param,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
+import { isUUID } from 'class-validator';
 import { Request, Response } from 'express';
 import { MockRateLimitGuard } from '../../common/guards/mock-rate-limit.guard';
 import { HttpMethod } from '../../database/entities/http-method.enum';
@@ -17,9 +27,17 @@ export class MockEngineController {
     @Req() request: Request,
     @Res() response: Response,
   ) {
+    if (!isUUID(projectId)) {
+      throw new NotFoundException('Mock project not found');
+    }
+    const method = request.method.toUpperCase() as HttpMethod;
+    if (!Object.values(HttpMethod).includes(method)) {
+      throw new MethodNotAllowedException(`${method} is not supported by the mock server`);
+    }
+
     const result = await this.mockEngineService.handleRequest({
       projectId,
-      method: request.method.toUpperCase() as HttpMethod,
+      method,
       path: this.extractMockPath(request, projectId),
       query: request.query as Record<string, unknown>,
       headers: request.headers as Record<string, unknown>,
@@ -33,13 +51,15 @@ export class MockEngineController {
       response.setHeader(key, value);
     }
 
-    response.status(result.statusCode).send(result.body);
+    // json() and not send(): send(1) would mean "status 1" and send("a") would not be valid JSON.
+    response.status(result.statusCode).json(result.body);
   }
 
   private extractMockPath(request: Request, projectId: string) {
     const url = new URL(request.originalUrl || request.url, 'http://localhost');
     const prefix = `/mock/${projectId}`;
-    const path = decodeURIComponent(url.pathname);
+    // decodeURI leaves %2F alone, so /files/a%2Fb still has two segments.
+    const path = decodeURI(url.pathname);
 
     if (!path.startsWith(prefix)) {
       return '/';

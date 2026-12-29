@@ -1,6 +1,7 @@
 import {
   ArgumentsHost,
   Catch,
+  ConflictException,
   ExceptionFilter,
   HttpException,
   HttpStatus,
@@ -10,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { Response } from 'express';
+import { QueryFailedError } from 'typeorm';
+import { asRecord } from '../openapi/json';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -22,31 +25,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<{ method?: string; url?: string; id?: string }>();
-    const statusCode =
-      exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
-    const exceptionResponse = exception instanceof HttpException ? exception.getResponse() : undefined;
+    const request = ctx.getRequest<{ method?: string; url?: string }>();
+    const error = this.toHttpException(exception);
+    const statusCode = error?.getStatus() ?? HttpStatus.INTERNAL_SERVER_ERROR;
+    const body = asRecord(error?.getResponse());
 
-    const message =
-      typeof exceptionResponse === 'object' &&
-      exceptionResponse !== null &&
-      'message' in exceptionResponse
-        ? (exceptionResponse as { message: string | string[] }).message
-        : exception instanceof Error
-          ? exception.message
-          : 'Internal server error';
-    const code =
-      typeof exceptionResponse === 'object' &&
-      exceptionResponse !== null &&
-      'code' in exceptionResponse
-        ? String((exceptionResponse as { code: string }).code)
-        : this.statusToCode(statusCode);
-    const details =
-      typeof exceptionResponse === 'object' &&
-      exceptionResponse !== null &&
-      'error' in exceptionResponse
-        ? (exceptionResponse as { error: unknown }).error
-        : undefined;
+    // The text of an unexpected error may contain SQL or file paths: it goes to the log only.
+    const message = body?.message ?? error?.message ?? 'Internal server error';
 
     if (statusCode >= 500) {
       this.logger?.error(
@@ -63,27 +48,33 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     response.status(statusCode).json({
       statusCode,
-      code,
+      code: body?.code ?? this.statusToCode(statusCode),
       message,
-      details,
+      details: body?.error,
       path: request.url,
       timestamp: new Date().toISOString(),
     });
   }
 
+  /** Returns null when the error is not meant for the client. */
+  private toHttpException(exception: unknown): HttpException | null {
+    if (exception instanceof HttpException) {
+      return exception;
+    }
+    // 23505 = unique_violation: two requests created the same thing at the same moment.
+    if (exception instanceof QueryFailedError && exception.driverError?.code === '23505') {
+      return new ConflictException('This item already exists');
+    }
+    // Express middleware marks its own client errors, for example a body that is too large.
+    const { status, expose, message } = (exception ?? {}) as Record<string, unknown>;
+    return expose === true && typeof status === 'number'
+      ? new HttpException(String(message), status)
+      : null;
+  }
+
   private statusToCode(statusCode: number) {
-    if (statusCode === HttpStatus.NOT_FOUND) {
-      return 'NOT_FOUND';
-    }
-    if (statusCode === HttpStatus.FORBIDDEN) {
-      return 'FORBIDDEN';
-    }
-    if (statusCode === HttpStatus.TOO_MANY_REQUESTS) {
-      return 'RATE_LIMITED';
-    }
-    if (statusCode >= 500) {
-      return 'INTERNAL_SERVER_ERROR';
-    }
-    return 'BAD_REQUEST';
+    return statusCode === HttpStatus.TOO_MANY_REQUESTS
+      ? 'RATE_LIMITED'
+      : (HttpStatus[statusCode] ?? 'ERROR');
   }
 }

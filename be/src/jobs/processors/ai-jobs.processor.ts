@@ -10,28 +10,13 @@ export class AiJobsProcessor {
   @Process('generate-test-cases')
   async generateTestCases(job: Job<GenerateTestCasesJob>) {
     await job.progress(10);
-    const testCases = await this.testGenerator.generateTestCases(
-      job.data.endpointId,
-      job.data.requestedById,
-    );
+    const testCases = await this.testGenerator.generateTestCases(job.data);
     await job.progress(100);
 
     return {
-      jobId: job.id,
-      type: 'generate-test-cases',
       endpointId: job.data.endpointId,
-      testCases,
-      processedAt: new Date().toISOString(),
-    };
-  }
-
-  @Process('detect-breaking-changes')
-  async detectBreakingChanges(job: Job<Record<string, unknown>>) {
-    return {
-      jobId: job.id,
-      type: 'detect-breaking-changes',
-      input: job.data,
-      processedAt: new Date().toISOString(),
+      count: testCases.length,
+      model: testCases[0]?.model,
     };
   }
 }
